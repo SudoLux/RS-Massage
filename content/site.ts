@@ -55,8 +55,8 @@ export interface LocationDetails {
 }
 
 export interface AvailabilityWindow {
-  day: "Sunday" | "Monday" | "Tuesday";
-  shortDay: "Sun" | "Mon" | "Tue";
+  day: "Saturday" | "Sunday";
+  shortDay: "Sat" | "Sun";
   opens: string;
   closes: string;
   display: string;
@@ -280,9 +280,9 @@ export interface FinalCtaContent {
 const contact: ContactDetails = {
   email: "rsuen.mt@gmail.com",
   emailHref: "mailto:rsuen.mt@gmail.com",
-  phoneDisplay: "(971) 245-2285",
-  phoneHref: "tel:+19712452285",
-  phoneDigits: "+19712452285",
+  phoneDisplay: "503-868-0595",
+  phoneHref: "tel:+15038680595",
+  phoneDigits: "+15038680595",
   textMessagePreferred: true,
   responseNote:
     "Text messages are preferred to calls during appointment hours. Rachel will respond after her current session.",
@@ -315,25 +315,18 @@ const socialLinks: readonly SocialLink[] = [
 
 const currentAvailability: readonly AvailabilityWindow[] = [
   {
+    day: "Saturday",
+    shortDay: "Sat",
+    opens: "09:30",
+    closes: "14:00",
+    display: "9:30 am–2 pm",
+  },
+  {
     day: "Sunday",
     shortDay: "Sun",
-    opens: "10:00",
-    closes: "15:00",
-    display: "10am–3pm",
-  },
-  {
-    day: "Monday",
-    shortDay: "Mon",
-    opens: "10:00",
-    closes: "15:00",
-    display: "10am–3pm",
-  },
-  {
-    day: "Tuesday",
-    shortDay: "Tue",
-    opens: "13:00",
-    closes: "18:00",
-    display: "1pm–6pm",
+    opens: "09:30",
+    closes: "14:00",
+    display: "9:30 am–2 pm",
   },
 ] as const;
 
