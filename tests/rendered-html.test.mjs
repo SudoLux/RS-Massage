@@ -62,6 +62,12 @@ test("server-renders every primary route", async () => {
     assert.doesNotMatch(html, /maternity|tentative return|August 3/i, path);
     assert.match(html, /8502B SW Terwilliger Blvd/i, path);
     assert.match(html, /instagram\.com\/rachelsuen\.lmt/i, path);
+    assert.match(html, /href="tel:\+15038680595">503-868-0595<\/a>/, path);
+    assert.match(html, /Sat 9:30 am–2 pm · Sun 9:30 am–2 pm/, path);
+    assert.doesNotMatch(html, /\(971\) 245-2285|19712452285|503-860-0595|15038600595|10am–3pm|1pm–6pm/, path);
+    if (path === "/book" || path === "/faqs-policies") {
+      assert.match(html, /href="sms:\+15038680595"/, path);
+    }
   }
 });
 
@@ -74,19 +80,15 @@ test("keeps confirmed business data and integrations centralized and correct", a
   assert.match(content, /owner=36697330/);
   assert.match(content, /massagetherapywithrachel\.as\.me\/schedule\/2e517c53/);
   assert.match(content, /8502B SW Terwilliger Blvd/);
-  assert.match(content, /\(971\) 245-2285/);
+  assert.match(content, /503-868-0595/);
   assert.match(content, /instagram\.com\/rachelsuen\.lmt/);
   assert.match(content, /minutes: 60[\s\S]*?price: 120/);
   assert.match(content, /minutes: 75[\s\S]*?price: 135/);
   assert.match(content, /minutes: 90[\s\S]*?price: 155/);
-  assert.match(content, /day: "Sunday"[\s\S]*?closes: "15:00"[\s\S]*?display: "10am–3pm"/);
-  assert.match(content, /day: "Monday"[\s\S]*?opens: "10:00"[\s\S]*?closes: "15:00"/);
-  assert.match(content, /day: "Tuesday"[\s\S]*?opens: "13:00"[\s\S]*?closes: "18:00"[\s\S]*?display: "1pm–6pm"/);
   assert.match(content, /rs-meassage-image3\.jpg/);
   assert.match(content, /rs-meassage-image6\.jpg/);
   assert.match(content, /8502B%20SW%20Terwilliger/);
   assert.doesNotMatch(content, /maternity|tentativeReturn|August 3/i);
-  assert.doesNotMatch(content, /day: "Thursday"|day: "Friday"/);
   assert.doesNotMatch(content, /studio\.jpg|studio-900\.jpg|treatment\.webp/);
   assert.doesNotMatch(content, /8502 SW Terwilliger Blvd/i);
   assert.doesNotMatch(content, /blueprintcatalogen/i);
@@ -118,18 +120,29 @@ test("rates render on the home and services routes", async () => {
   }
 });
 
-test("current availability renders on the home, book, and footer content", async () => {
+test("current availability renders on the home and book pages and in business metadata", async () => {
   for (const path of ["/", "/book"]) {
     const response = await render(path);
     const html = await response.text();
-    assert.match(html, /Sunday[\s\S]*?10am–3pm/i, path);
-    assert.match(html, /Monday[\s\S]*?10am–3pm/i, path);
-    assert.match(html, /Tuesday[\s\S]*?1pm–6pm/i, path);
-    assert.doesNotMatch(html, /Thursday|Friday/i, path);
+    assert.deepEqual(
+      [...html.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)]
+        .filter((match) => /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/.test(match[1]))
+        .map((match) => match.slice(1)),
+      [["Saturday", "9:30 am–2 pm"], ["Sunday", "9:30 am–2 pm"]],
+      path,
+    );
   }
 
   const homeHtml = await (await render("/")).text();
-  assert.match(homeHtml, /Sun 10am–3pm · Mon 10am–3pm · Tue 1pm–6pm/i);
+  const business = JSON.parse(homeHtml.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  assert.equal(business.telephone, "+15038680595");
+  assert.deepEqual(
+    business.openingHoursSpecification.map(({ dayOfWeek, opens, closes }) => [dayOfWeek, opens, closes]),
+    [
+      ["https://schema.org/Saturday", "09:30", "14:00"],
+      ["https://schema.org/Sunday", "09:30", "14:00"],
+    ],
+  );
 });
 
 test("local practitioner, studio, and treatment images are present", async () => {
